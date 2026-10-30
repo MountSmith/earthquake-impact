@@ -1,0 +1,30 @@
+# The "shopping list" of Python packages for this project.
+# Install with:  uv pip install -r requirements.txt
+#           or:  pip install -r requirements.txt
+
+# Working with tables and numbers
+pandas
+numpy
+pyarrow        # fast file format for saving tables (.parquet)
+openpyxl       # read/write Excel
+
+# Charts
+matplotlib
+seaborn
+plotly
+
+# Statistics and machine learning
+scipy
+scikit-learn
+
+# Maps and geographic data
+geopandas
+rasterio       # reads map grids such as population rasters
+
+# Downloading data
+requests
+tqdm           # progress bars
+
+# Notebooks (VS Code) and the app
+ipykernel
+streamlit

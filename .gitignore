@@ -1,0 +1,18 @@
+# The project's Python toolbox. Everyone creates their own with the README steps.
+.venv/
+
+# Downloaded and processed data is too big for git. Everyone downloads it with our scripts.
+data/raw/
+data/processed/
+
+# Secret keys (e.g. API keys). Never upload these.
+.env
+
+# Files Python and Jupyter create automatically
+__pycache__/
+.ipynb_checkpoints/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
