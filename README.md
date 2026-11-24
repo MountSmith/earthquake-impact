@@ -10,6 +10,7 @@ Individual project in *Statistisk programmering och maskininlärning*.
 |---|---|
 | 📄 **`RAPPORT.ipynb`** | The report (in Swedish): data, cleaning, EDA, statistical tests, model comparison, interpretation, limitations. Runs top to bottom in about a minute. |
 | 🌍 **`app/app.py`** | Streamlit app: pick any place on Earth and see the risk. |
+| 📑 **`INDEX.md`** | What every notebook does, what it reads and writes, and whether it is used in the final model. |
 
 ---
 
