@@ -29,3 +29,5 @@ tqdm           # progress bars
 ipykernel
 ipywidgets     # nicer progress bars in notebooks
 streamlit
+folium            # interaktiv karta i appen
+streamlit-folium  # visar folium-kartan i Streamlit och fångar klick
