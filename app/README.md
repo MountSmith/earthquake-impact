@@ -1,23 +1,20 @@
-# app – "Skulle en jordbävning här bli dödlig?"
+# app – "Would an earthquake here be deadly?"
 
-Streamlit-app (VG-kravet). Klicka på en plats på kartan, välj magnitud, djup, klockslag och datum,
-och se modellens sannolikhet att jordbävningen dödar minst en människa.
+Streamlit app. Choose a place (search, click the map, or pick a real deadly earthquake), set magnitude, depth and time of day, and see the model's probability that the earthquake kills at least one person.
 
-## Starta
+## Start
 
-Från projektmappen, i VS Code-terminalen:
+From the project folder:
 
 ```
-uv pip install -r requirements.txt
 streamlit run app/app.py
 ```
 
-Appen behöver `models/a06_final_model.joblib` (från A06) och mappen `data/app/` (från A07).
-Båda ligger på GitHub, så du behöver inte köra notebooks för att starta appen.
+The app needs `models/a06_final_model.joblib` (from A06) and the folder `data/app/` (from A07). Both are in the repository, so no notebooks have to be run first. Installation: see the main [README](../README.md).
 
-## Filer
+## Files
 
-| Fil | Vad den gör |
+| File | What it does |
 |---|---|
-| `app.py` | Gränssnittet: karta, reglage, resultat (Streamlit + folium) |
-| `risk.py` | Logiken: räknar features för en plats och ger modellens sannolikhet |
+| `app.py` | The interface: map, inputs, results (Streamlit + folium) |
+| `risk.py` | The logic: computes the model's features for any location and returns the calibrated probability, the alarm decision, each feature's contribution and the rule-based tsunami warning |

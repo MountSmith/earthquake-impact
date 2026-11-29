@@ -1,14 +1,14 @@
 """
-app.py – Streamlit-appen: "Would an earthquake here be deadly?" (gränssnittet är på engelska)
+app.py – the Streamlit app: "Would an earthquake here be deadly?"
 
-Starta från projektmappen:   streamlit run app/app.py
+Start from the project folder:   streamlit run app/app.py
 
-Så fungerar den:
-1. Välj plats: sök på en stad/ett land, klicka på kartan, skriv koordinater,
-   eller välj en verklig dödlig jordbävning i listan (då fylls även magnitud, djup och klockslag i).
-2. risk.py räknar fram samma features som modellen tränades på i A06.
-3. Appen visar modellens sannolikhet att jordbävningen dödar minst en människa, om modellen
-   skulle larma, vad som drog risken upp eller ned, en tsunamivarning (regel) och historiken på platsen.
+How it works:
+1. Choose a location: search for a city/country, click the map, type coordinates,
+   or pick a real deadly earthquake from the list (this also fills in magnitude, depth and time of day).
+2. risk.py computes the same features the model was trained on in A06.
+3. The app shows the model's probability that the earthquake kills at least one person, whether the model
+   would raise an alarm, what pushed the risk up or down, a tsunami warning (rule) and the history of the location.
 """
 from datetime import date
 
@@ -22,11 +22,11 @@ from risk import RiskData, geocode, tsunami_warning
 
 st.set_page_config(page_title="Earthquake risk", page_icon="🌍", layout="wide")
 
-C_SAFE, C_DEADLY = "#8c9aa5", "#c8452b"     # samma färger som i A05/A06
-DEATH_CLASS_TEXT = {1: "1–50", 2: "51–100", 3: "101–1,000", 4: "over 1,000"}   # NOAA:s lådor när exakt antal saknas
+C_SAFE, C_DEADLY = "#8c9aa5", "#c8452b"     # same colours as in A05/A06
+DEATH_CLASS_TEXT = {1: "1–50", 2: "51–100", 3: "101–1,000", 4: "over 1,000"}   # NOAA's bins when the exact count is missing
 
 
-# --- Läs in modell och data en gång (cache_resource = behåll i minnet mellan klick) --------
+# --- Load model and data once (cache_resource = keep in memory between clicks) -------------
 @st.cache_resource(show_spinner="Loading model and map data …")
 def load():
     return RiskData.load()
@@ -34,7 +34,7 @@ def load():
 
 @st.cache_data(show_spinner=False)
 def cached_geocode(query):
-    # Samma sökning ger samma svar → fråga internet bara en gång per söktext
+    # The same search gives the same answer → ask the internet only once per search text
     return geocode(query)
 
 
@@ -46,39 +46,39 @@ except FileNotFoundError as err:
 
 
 def deaths_text(q):
-    # Antal döda som text. Saknas exakt antal används NOAA:s låda (t.ex. "1–50").
+    # Number of deaths as text. If the exact count is missing, NOAA's bin is used (e.g. "1–50").
     if pd.notna(q["deathsTotal"]):
         return f"{q['deathsTotal']:,.0f}"
     return DEATH_CLASS_TEXT.get(q.get("death_class"), "unknown")
 
 
-# Listan att välja från: alla dödliga jordbävningar, nyast först. Etiketten = det man ser i rullgardinen.
+# The pick list: all deadly earthquakes, newest first. The label = what is shown in the dropdown.
 deadly = data.deadly.sort_values("time", ascending=False).reset_index(drop=True)
 deadly["label"] = [f"{q.time:%Y-%m-%d} · M{q.magnitude:.1f} · {q.country_name if isinstance(q.country_name, str) else q.place}"
                    f" · {deaths_text(q._asdict())} deaths" for q in deadly.itertuples()]
 LABEL_TO_ROW = dict(zip(deadly["label"], deadly.index))
 
-# --- Startvärden i session_state (minnet mellan omritningar) --------------------------------
-# Widgets nedan har samma nycklar (key=…), så de läser och skriver dessa värden direkt.
+# --- Default values in session_state (memory between reruns) --------------------------------
+# The widgets below use the same keys (key=…), so they read and write these values directly.
 for key, value in {"lat": 37.2, "lon": 37.0, "magnitude": 7.8, "depth": 10, "hour": 4,
                    "when": date.today(), "zoom": 6, "picked": None, "message": None, "last_click": None}.items():
     st.session_state.setdefault(key, value)
-# Ett klick på kartan från förra körningen läggs in HÄR, innan rutorna för latitud/longitud ritas.
-# (Streamlit tillåter inte att man ändrar en rutas värde efter att rutan har ritats.)
+# A map click from the previous run is applied HERE, before the latitude/longitude inputs are drawn.
+# (Streamlit does not allow changing an input's value after the input has been drawn.)
 if "clicked" in st.session_state:
     st.session_state["lat"], st.session_state["lon"] = st.session_state.pop("clicked")
-    st.session_state["picked"] = None                       # egen plats → inte längre en verklig jordbävning
+    st.session_state["picked"] = None                       # own location → no longer a real earthquake
 
 
-# --- Callbacks: körs FÖRE omritningen, så de får ändra andra widgets värden ---------------
+# --- Callbacks: run BEFORE the rerun, so they may change other widgets' values -------------
 def on_search():
-    # Sökrutan: först OpenStreetMap (städer, adresser), annars landsnamn i vår egen karta (utan internet).
+    # Search box: first OpenStreetMap (cities, addresses), otherwise country names from our own map (no internet).
     query = st.session_state["search"].strip()
     if not query:
         return
     try:
         hit = cached_geocode(query)
-    except Exception:                                         # inget internet eller tjänsten svarar inte
+    except Exception:                                         # no internet or the service does not respond
         hit = None
     hit = hit or data.find_country(query)
     if hit is None:
@@ -89,7 +89,7 @@ def on_search():
 
 
 def on_pick_quake():
-    # Rullgardinen: flytta till den verkliga jordbävningen och fyll i dess magnitud, djup, klockslag och datum.
+    # Dropdown: move to the real earthquake and fill in its magnitude, depth, time of day and date.
     label = st.session_state["quake_pick"]
     if label is None:
         return
@@ -106,7 +106,7 @@ def on_reset_date():
     st.session_state["when"] = date.today()
 
 
-# --- Sidopanel ------------------------------------------------------------------------------
+# --- Sidebar ---------------------------------------------------------------------------------
 with st.sidebar:
     st.header("Location")
     st.text_input("Search for a place", key="search", on_change=on_search,
@@ -138,21 +138,21 @@ with st.sidebar:
 when = st.session_state["when"]
 
 st.title("🌍 Would an earthquake here be deadly?")
-st.caption("Model: logistic regression trained on 523,578 earthquakes (M4+, 1975–2026). "
+st.caption("Model: logistic regression trained on 524,857 earthquakes (M4+, 1975–2026). "
            "Question: will the earthquake kill at least one person (including deaths from tsunamis, landslides and fires)?")
 
-# --- Räkna fram features, risk och tsunamivarning ---------------------------------------------
+# --- Compute features, risk and tsunami warning ----------------------------------------------
 X, raw = data.features(lat, lon, magnitude, depth_km, local_hour, when)
 result = data.predict(X)
 tsunami = tsunami_warning(magnitude, depth_km, raw["coast_km_signed"])
 
 map_col, result_col = st.columns([3, 2])
 
-# --- Kartan ----------------------------------------------------------------------------
+# --- The map ---------------------------------------------------------------------------
 with map_col:
-    # Esri World Street Map: gratis, kräver ingen API-nyckel och har engelska ortnamn
+    # Esri World Street Map: free, needs no API key and has English place names
     m = folium.Map(location=[lat, lon], zoom_start=st.session_state["zoom"], tiles="Esri.WorldStreetMap")
-    if show_deadly:                                       # historiska dödliga jordbävningar som röda prickar
+    if show_deadly:                                       # historical deadly earthquakes as red dots
         for q in deadly.itertuples():
             folium.CircleMarker([q.latitude, q.longitude], radius=max(2.0, 2 + q.magnitude - 4), color=C_DEADLY,
                                 weight=0.5, fill=True, fill_opacity=0.4,
@@ -163,17 +163,17 @@ with map_col:
                   icon=folium.Icon(color="red" if result["alarm"] else "gray")).add_to(m)
     out = st_folium(m, height=560, use_container_width=True, returned_objects=["last_clicked"])
 
-    # Nytt klick på kartan → spara platsen och rita om sidan.
-    # st_folium kommer ihåg SENASTE klicket, så vi jämför med det klick vi redan har hanterat.
+    # New click on the map → save the location and redraw the page.
+    # st_folium remembers the LATEST click, so we compare with the click already handled.
     click = (out or {}).get("last_clicked")
     if click and click != st.session_state["last_click"]:
         st.session_state["last_click"] = click
-        new_lon = ((click["lng"] + 180) % 360) - 180                       # håll longitud inom −180…180
+        new_lon = ((click["lng"] + 180) % 360) - 180                       # keep longitude within −180…180
         st.session_state["clicked"] = (round(click["lat"], 3), round(new_lon, 3))
         st.session_state["message"] = None
-        st.rerun()                                                           # rita om sidan med den nya platsen
+        st.rerun()                                                           # redraw the page with the new location
 
-# --- Resultat ----------------------------------------------------------------------------
+# --- Result ------------------------------------------------------------------------------
 with result_col:
     st.subheader(raw["country"] if raw["iso3"] else "Open ocean (no country within 300 km)")
     a, b = st.columns(2)
@@ -186,13 +186,13 @@ with result_col:
     else:
         st.success("The model would **not** raise an alert.")
 
-    # Tsunamivarning: en separat regel, inte modellen
+    # Tsunami warning: a separate rule, not the model
     if tsunami:
         level, text = tsunami
         box = {"danger": st.error, "warning": st.warning, "info": st.info}[level]
         box(f"🌊 **Tsunami warning (rule, not the model):** {text}")
 
-    # Om en verklig jordbävning är vald: visa vad som faktiskt hände
+    # If a real earthquake is selected: show what actually happened
     if st.session_state["picked"] is not None:
         q = deadly.loc[st.session_state["picked"]]
         st.info(f"**What actually happened** ({q['time']:%Y-%m-%d}, {q['place']}): "
@@ -212,7 +212,7 @@ with result_col:
                   "yes" if raw["is_night"] else "no"],
     }).set_index("Input"))
 
-# --- Vad drog risken upp eller ned? ---------------------------------------------------------
+# --- What pushed the risk up or down? ------------------------------------------------------
 contrib = result["contributions"]
 if contrib is not None:
     st.subheader("What pushed the risk up or down?")
@@ -224,7 +224,7 @@ if contrib is not None:
     fig.update_layout(height=320, margin=dict(l=10, r=10, t=10, b=10), xaxis_title="Contribution to log-odds")
     st.plotly_chart(fig, width="stretch")
 
-# --- Historiken på platsen -----------------------------------------------------------------
+# --- History of the location --------------------------------------------------------------
 st.subheader("Earthquake history at this location")
 near = data.nearby_deadly(lat, lon, 200)
 h1, h2 = st.columns(2)
@@ -237,7 +237,7 @@ if len(near):
                  .rename(columns={"magnitude": "Magnitude", "km": "Distance (km)", "place": "Place"}),
                  hide_index=True, width="stretch")
 
-# --- Förklaring och begränsningar -----------------------------------------------------------
+# --- Explanation and limitations -----------------------------------------------------------
 with st.expander("How does the model work, and what should you be careful about?"):
     st.markdown(f"""
 - **The model** is a logistic regression (A06, approach *{data.bundle['approach']}*). On the final test 2016–2026
